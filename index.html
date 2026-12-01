@@ -6,6 +6,21 @@
 <title>Napi5</title>
 <meta name="description" content="Minden nap 5 új kvízkérdés. Teszteld a tudásodat és építsd a napi sorozatodat!">
 <meta name="theme-color" content="#0A0B0D">
+<link rel="canonical" href="https://thomassko28.github.io/Napi5/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Napi5">
+<meta property="og:locale" content="hu_HU">
+<meta property="og:title" content="Napi5 – minden nap 5 új kvízkérdés">
+<meta property="og:description" content="Teszteld a tudásodat, gyűjts pontokat, és építsd a napi sorozatodat! 5 kérdés, minden nap új kihívás.">
+<meta property="og:url" content="https://thomassko28.github.io/Napi5/">
+<meta property="og:image" content="https://thomassko28.github.io/Napi5/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Napi5 – minden nap 5 új kvízkérdés">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Napi5 – minden nap 5 új kvízkérdés">
+<meta name="twitter:description" content="Teszteld a tudásodat, gyűjts pontokat, és építsd a napi sorozatodat!">
+<meta name="twitter:image" content="https://thomassko28.github.io/Napi5/og-image.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/favicon-48.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -206,6 +221,13 @@ footer { text-align: center; font-size: 13px; color: var(--muted); }
 }
 .brand h1 .five{display:inline-block;margin-left:4px;padding:0 7px;background:var(--yellow);border:2.5px solid var(--on-neon);border-radius:8px;transform:rotate(10deg)}
 
+.qmeta { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.lvl { display: inline-flex; align-items: center; gap: 3px; font: 800 12px/1 var(--display); color: var(--muted); letter-spacing: .04em; text-transform: uppercase; }
+.lvl i { width: 7px; height: 14px; border-radius: 2px; background: var(--surface-2); border: 1.5px solid var(--edge-dim); }
+.lvl i:last-of-type { margin-right: 6px; }
+.lvl1 i:nth-child(-n+1), .lvl2 i:nth-child(-n+2) { background: var(--lime); border-color: var(--lime); }
+.lvl3 i { background: var(--yellow); border-color: var(--yellow); }
+.lvl3 { color: var(--yellow); }
 </style>
 </head>
 <body>
@@ -244,97 +266,11 @@ footer { text-align: center; font-size: 13px; color: var(--muted); }
 </div>
 <canvas id="fx" aria-hidden="true"></canvas>
 
+<script src="questions.js"></script>
 <script>
 (function () {
-  // [kategória, kérdés, [helyes, rossz, rossz, rossz], magyarázat]
-  const Q = [
-    ["Földrajz","Melyik folyó folyik a leghosszabban Magyarország területén?",["Tisza","Duna","Rába","Dráva"],"A Tisza kb. 597 km-en át folyik Magyarországon, a Duna kb. 417 km-en."],
-    ["Földrajz","Mi Magyarország legmagasabb pontja?",["Kékes","Istállós-kő","Dobogó-kő","Pilis"],"A Mátrában található Kékes 1014 méter magas."],
-    ["Földrajz","Melyik a világ legnagyobb, fürdésre alkalmas természetes termálvizű tava?",["Hévízi-tó","Balaton","Fertő","Velencei-tó"],"A Hévízi-tó vize télen is 22–24 °C körüli."],
-    ["Földrajz","Mi Szlovákia fővárosa?",["Pozsony","Kassa","Nyitra","Zsolna"],"Pozsony (Bratislava) 1993 óta a független Szlovákia fővárosa."],
-    ["Földrajz","Hány ország határos Magyarországgal?",["7","5","6","8"],"Ausztria, Szlovákia, Ukrajna, Románia, Szerbia, Horvátország és Szlovénia."],
-    ["Földrajz","Melyik ország NEM szomszédos Magyarországgal?",["Csehország","Szlovénia","Ukrajna","Szerbia"],"Csehország és Magyarország között Szlovákia fekszik."],
-    ["Földrajz","Melyik a világ legnagyobb óceánja?",["Csendes-óceán","Atlanti-óceán","Indiai-óceán","Déli-óceán"],"A Csendes-óceán nagyobb, mint a Föld összes szárazföldje együtt."],
-    ["Földrajz","Melyik ország fővárosa Canberra?",["Ausztrália","Új-Zéland","Kanada","Dél-Afrika"],"Sokan Sydney-re tippelnek, de 1913 óta Canberra a főváros."],
-    ["Földrajz","Melyik a világ legnépesebb országa?",["India","Kína","Egyesült Államok","Indonézia"],"India 2023-ban előzte meg Kínát."],
-    ["Földrajz","Melyik a Föld legmagasabb hegye?",["Mount Everest","K2","Kangcsendzönga","Mont Blanc"],"A Mount Everest 8849 méter magas."],
-    ["Földrajz","Mi Horvátország fővárosa?",["Zágráb","Split","Fiume","Eszék"],"Zágráb (Zagreb) a Száva folyó partján fekszik."],
-    ["Földrajz","Melyik várost nevezik a „napfény városának”?",["Szeged","Pécs","Kecskemét","Debrecen"],"Szegeden süt a legtöbbet a nap Magyarországon, évi kb. 2100 órát."],
-    ["Földrajz","Melyik várost hívják „cívisvárosnak”?",["Debrecen","Szeged","Győr","Miskolc"],"A cívis szó Debrecen polgáraira utal."],
-    ["Földrajz","Hány vármegyéje van Magyarországnak (Budapesten kívül)?",["19","18","20","23"],"19 vármegye van, ezek mellett Budapest önálló egység."],
-    ["Földrajz","Melyik településen található a Hungaroring?",["Mogyoród","Gödöllő","Zsámbék","Vác"],"A Forma–1 Magyar Nagydíjat 1986 óta itt rendezik."],
-    ["Földrajz","Melyik kontinensen fekszik Egyiptom nagy része?",["Afrika","Ázsia","Európa","Óceánia"],"A Sínai-félsziget Ázsiához tartozik, az ország többi része Afrikában van."],
-
-    ["Történelem","Melyik évben egyesült Pest, Buda és Óbuda Budapestté?",["1873","1848","1867","1896"],"Az egyesítés 1873. november 17-én lépett életbe."],
-    ["Történelem","Ki volt Magyarország első királya?",["I. (Szent) István","Árpád","Géza","I. (Szent) László"],"Istvánt 1000 karácsonyán vagy 1001 elején koronázták meg."],
-    ["Történelem","Melyik évben volt a mohácsi csata?",["1526","1456","1541","1686"],"A vereség után az ország három részre szakadt."],
-    ["Történelem","Melyik napon tört ki az 1848-as forradalom Pesten?",["március 15.","október 23.","augusztus 20.","október 6."],"Ezen a napon szavalta el Petőfi a Nemzeti dalt."],
-    ["Történelem","Melyik nap az államalapítás ünnepe?",["augusztus 20.","március 15.","október 23.","május 1."],"Szent István ünnepe és az új kenyér ünnepe is."],
-    ["Történelem","Ki kezdeményezte a Lánchíd építését?",["Széchenyi István","Kossuth Lajos","Deák Ferenc","Batthyány Lajos"],"A „legnagyobb magyar” szorgalmazta az első állandó pesti hidat."],
-    ["Történelem","Melyik Budapest legrégebbi állandó Duna-hídja?",["Széchenyi lánchíd","Erzsébet híd","Margit híd","Szabadság híd"],"A Lánchidat 1849-ben adták át."],
-    ["Történelem","Melyik városban védte Dobó István a várat 1552-ben?",["Eger","Szigetvár","Kőszeg","Drégely"],"A sikeres védelemről szól Gárdonyi Egri csillagok című regénye."],
-    ["Történelem","Ki vezette Szigetvár védelmét 1566-ban?",["Zrínyi Miklós","Dobó István","Jurisics Miklós","Hunyadi János"],"A dédunokája, a költő Zrínyi Miklós írta meg a Szigeti veszedelmet."],
-    ["Történelem","Melyik évben vezették be a forintot?",["1946","1920","1956","1990"],"1946. augusztus 1-jén váltotta a pengőt a rekordméretű infláció után."],
-    ["Történelem","Melyik évben csatlakozott Magyarország az Európai Unióhoz?",["2004","1999","2007","1995"],"2004. május 1-jén kilenc másik országgal együtt."],
-    ["Történelem","Melyik évben lett Magyarország a NATO tagja?",["1999","2004","1991","1995"],"Csehországgal és Lengyelországgal együtt csatlakozott."],
-    ["Történelem","Melyik évben omlott le a berlini fal?",["1989","1991","1987","1990"],"1989. november 9-én nyitották meg a határt."],
-    ["Történelem","Ki lépett elsőként a Holdra?",["Neil Armstrong","Buzz Aldrin","Jurij Gagarin","Michael Collins"],"1969. július 21-én (magyar idő szerint), az Apollo–11 küldetés során."],
-    ["Történelem","Ki volt az első magyar űrhajós?",["Farkas Bertalan","Kapu Tibor","Magyari Béla","Charles Simonyi"],"Farkas Bertalan 1980-ban repült a Szojuz–36 fedélzetén."],
-
-    ["Irodalom","Ki írta a Nemzeti dalt?",["Petőfi Sándor","Arany János","Vörösmarty Mihály","Kölcsey Ferenc"],"„Talpra magyar, hí a haza!”"],
-    ["Irodalom","Ki írta a Himnusz szövegét?",["Kölcsey Ferenc","Vörösmarty Mihály","Erkel Ferenc","Petőfi Sándor"],"Kölcsey 1823-ban írta, Erkel Ferenc 1844-ben zenésítette meg."],
-    ["Irodalom","Ki írta az Egri csillagokat?",["Gárdonyi Géza","Jókai Mór","Mikszáth Kálmán","Móricz Zsigmond"],"A regény 1899-ben jelent meg könyv alakban."],
-    ["Irodalom","Ki írta A Pál utcai fiúkat?",["Molnár Ferenc","Móra Ferenc","Karinthy Frigyes","Kosztolányi Dezső"],"Nemecsek Ernő története az egyik legtöbb nyelvre lefordított magyar regény."],
-    ["Irodalom","Ki írta Az ember tragédiáját?",["Madách Imre","Katona József","Vörösmarty Mihály","Jókai Mór"],"Ádám és Lucifer drámai költeménye 1861-ben jelent meg."],
-    ["Irodalom","Ki írta a Toldi című elbeszélő költeményt?",["Arany János","Petőfi Sándor","Zrínyi Miklós","Vörösmarty Mihály"],"Arany a Toldival nyerte meg a Kisfaludy Társaság pályázatát 1846-ban."],
-    ["Irodalom","Ki írta a Rómeó és Júliát?",["William Shakespeare","Charles Dickens","Molière","Goethe"],"A tragédia az 1590-es évek közepén keletkezett."],
-    ["Irodalom","Hány betűből áll a magyar ábécé?",["44","40","36","48"],"A kettős és hármas betűk (pl. cs, dzs) is külön betűnek számítanak."],
-    ["Irodalom","Melyik nyelvcsaládba tartozik a magyar?",["Uráli","Indoeurópai","Altaji","Sémi"],"A magyar az uráli nyelvcsalád finnugor ágához tartozik."],
-    ["Irodalom","Melyik nyelvek a magyar legközelebbi rokonai?",["A hanti és a manysi","A finn és az észt","A török és a tatár","A mongol és a kazah"],"A hanti és a manysi a magyarral együtt az ugor nyelvek csoportja."],
-
-    ["Tudomány","Ki találta fel a golyóstollat?",["Bíró László József","Rubik Ernő","Jedlik Ányos","Puskás Tivadar"],"Bíró 1938-ban szabadalmaztatta, angolul ma is „biro” a neve."],
-    ["Tudomány","Ki alkotta meg a bűvös kockát?",["Rubik Ernő","Bíró László József","Kármán Tódor","Neumann János"],"Rubik Ernő 1974-ben készítette el az első példányt."],
-    ["Tudomány","Melyik magyar tudós kapott Nobel-díjat a C-vitamin kutatásáért?",["Szent-Györgyi Albert","Semmelweis Ignác","Bay Zoltán","Békésy György"],"Szent-Györgyi 1937-ben kapta az orvosi Nobel-díjat."],
-    ["Tudomány","Miről ismert Semmelweis Ignác?",["A gyermekágyi láz megelőzése kézfertőtlenítéssel","A penicillin felfedezése","Az első szívátültetés","A röntgensugár felfedezése"],"Ezért nevezik „az anyák megmentőjének”."],
-    ["Tudomány","Melyik a Naprendszer legnagyobb bolygója?",["Jupiter","Szaturnusz","Neptunusz","Föld"],"A Jupiterbe több mint 1300 Föld férne bele."],
-    ["Tudomány","Melyik bolygó kering a legközelebb a Naphoz?",["Merkúr","Vénusz","Mars","Föld"],"A Merkúr egy év alatt több mint négyszer kerüli meg a Napot."],
-    ["Tudomány","Mi a víz kémiai képlete?",["H₂O","CO₂","H₂O₂","O₂"],"Két hidrogén- és egy oxigénatom. A H₂O₂ a hidrogén-peroxid."],
-    ["Tudomány","Hány csontból áll egy felnőtt ember csontváza?",["Kb. 206","Kb. 186","Kb. 256","Kb. 306"],"Újszülöttkorban még kb. 300 csontunk van, ezek egy része később összenő."],
-    ["Tudomány","Melyik az emberi test legnagyobb szerve?",["A bőr","A máj","A tüdő","Az agy"],"Egy felnőtt bőre kb. 1,5–2 négyzetméter."],
-    ["Tudomány","Mekkora a fény sebessége vákuumban (kerekítve)?",["300 000 km/s","30 000 km/s","3 000 000 km/s","150 000 km/s"],"A Nap fénye kb. 8 perc 20 másodperc alatt ér a Földre."],
-    ["Tudomány","Melyik elem vegyjele az Au?",["Arany","Ezüst","Alumínium","Argon"],"A latin aurum szóból. Az ezüst Ag, az alumínium Al."],
-    ["Tudomány","Melyik elem vegyjele a Fe?",["Vas","Fluor","Foszfor","Ólom"],"A latin ferrum szóból. A foszfor P, az ólom Pb."],
-    ["Tudomány","Melyik gáz teszi ki a levegő legnagyobb részét?",["Nitrogén","Oxigén","Szén-dioxid","Argon"],"A levegő kb. 78%-a nitrogén, 21%-a oxigén."],
-    ["Tudomány","Milyen gázt bocsátanak ki a növények fotoszintézis közben?",["Oxigént","Szén-dioxidot","Nitrogént","Metánt"],"A szén-dioxidot felveszik, az oxigént kibocsátják."],
-    ["Tudomány","Melyik vércsoport az általános vörösvérsejt-donor?",["0 Rh−","AB Rh+","A Rh−","B Rh+"],"A 0 Rh− vér sürgős esetben bárkinek adható."],
-    ["Tudomány","Hány szíve van egy polipnak?",["3","1","2","4"],"Kettő a kopoltyúkhoz pumpálja a vért, egy a test többi részéhez."],
-    ["Tudomány","Melyik a leggyorsabb szárazföldi állat?",["Gepárd","Oroszlán","Antilop","Agár"],"A gepárd rövid távon kb. 100–110 km/h-ra gyorsul."],
-    ["Tudomány","Hány Celsius-fokon forr a víz tengerszinten?",["100 °C","90 °C","80 °C","120 °C"],"Magas hegyeken alacsonyabb hőfokon forr, mert kisebb a légnyomás."],
-    ["Tudomány","Mennyi 2 a tizedik hatványon?",["1024","1000","2048","512"],"Ezért 1 kilobájt hagyományosan 1024 bájt."],
-    ["Tudomány","Mennyi 200-nak a 15%-a?",["30","15","20","35"],"200 × 0,15 = 30."],
-    ["Tudomány","Mennyi a π értéke két tizedesjegyre kerekítve?",["3,14","3,41","3,12","3,16"],"A π a kör kerületének és átmérőjének aránya."],
-    ["Tudomány","Hány napból áll egy szökőév?",["366","365","364","367"],"Ilyenkor a február 29 napos."],
-
-    ["Kultúra","Ki szerezte a Himnusz zenéjét?",["Erkel Ferenc","Liszt Ferenc","Kodály Zoltán","Bartók Béla"],"Erkel a Bánk bán és a Hunyadi László című operákat is írta."],
-    ["Kultúra","Ki komponálta a Magyar rapszódiákat?",["Liszt Ferenc","Bartók Béla","Erkel Ferenc","Lehár Ferenc"],"Liszt 19 Magyar rapszódiát írt zongorára."],
-    ["Kultúra","Melyik zeneszerző nevéhez fűződik a világszerte ismert zenei nevelési módszer?",["Kodály Zoltán","Bartók Béla","Liszt Ferenc","Dohnányi Ernő"],"A Kodály-módszer a relatív szolmizációra és a népdalokra épül."],
-    ["Kultúra","Ki festette a Krisztus Pilátus előtt című képet?",["Munkácsy Mihály","Csontváry Kosztka Tivadar","Szinyei Merse Pál","Rippl-Rónai József"],"A trilógia ma Debrecenben, a Déri Múzeumban látható."],
-    ["Kultúra","Ki festette A magányos cédrust?",["Csontváry Kosztka Tivadar","Munkácsy Mihály","Mednyánszky László","Vaszary János"],"A kép 1907-ben készült, Pécsen, a Csontváry Múzeumban látható."],
-    ["Kultúra","Ki festette a Mona Lisát?",["Leonardo da Vinci","Michelangelo","Raffaello","Botticelli"],"A kép a párizsi Louvre-ban látható."],
-    ["Kultúra","Melyik városban működik a Zsolnay porcelánmanufaktúra?",["Pécs","Herend","Hollóháza","Szeged"],"Az eozinmázas kerámiák Pécsről indultak világhódító útjukra."],
-    ["Kultúra","Melyik borvidékről származik az aszú?",["Tokaj","Eger","Villány","Szekszárd"],"„Királyok bora, borok királya”, tartják a tokaji aszúról."],
-    ["Kultúra","Mi az egri bikavér?",["Vörösbor-házasítás","Fehérbor","Gyümölcspálinka","Gyógynövénylikőr"],"Több vörösszőlőfajta borának házasítása, Eger és Szekszárd jellegzetessége."],
-    ["Kultúra","Melyik a legnagyobb termetű, fehér, zsinóros szőrű magyar kutyafajta?",["Komondor","Puli","Kuvasz","Vizsla"],"A puli is zsinóros, de kisebb és többnyire fekete; a kuvasz fehér, de nem zsinóros."],
-
-    ["Sport","Hány olimpiai aranyérmet nyert Egerszegi Krisztina?",["5","3","4","6"],"1988-ban egyet, 1992-ben hármat, 1996-ban egyet."],
-    ["Sport","Ki volt az Aranycsapat kapitánya?",["Puskás Ferenc","Kocsis Sándor","Hidegkuti Nándor","Grosics Gyula"],"Puskás később a Real Madridban is legenda lett."],
-    ["Sport","Milyen eredménnyel győzött a magyar válogatott a londoni Wembley-ben 1953-ban?",["6:3","7:1","3:2","4:2"],"Ez volt Anglia első hazai veresége kontinentális csapattól. A 7:1 a budapesti visszavágó volt."],
-    ["Sport","Hány játékos van egyszerre a vízben egy vízilabdacsapatból (kapussal)?",["7","6","8","11"],"Hat mezőnyjátékos és egy kapus."],
-    ["Sport","Mennyi egy kézilabdameccs rendes játékideje?",["60 perc","70 perc","80 perc","90 perc"],"Két 30 perces félidőből áll."],
-    ["Sport","Melyik magyar úszó beceneve az „Iron Lady”?",["Hosszú Katinka","Egerszegi Krisztina","Kapás Boglárka","Jakabos Zsuzsanna"],"Hosszú Katinka 2016-ban Rióban három aranyat nyert."],
-    ["Sport","Melyik ország nyerte a 2022-es labdarúgó-világbajnokságot?",["Argentína","Franciaország","Brazília","Horvátország"],"A döntőben tizenegyesekkel győzték le Franciaországot."],
-    ["Sport","Melyik városban rendezték a 2024-es nyári olimpiát?",["Párizs","Los Angeles","Tokió","London"],"Párizs harmadszor rendezett nyári olimpiát, 1900 és 1924 után."]
-  ];
+  // Kérdésbank: questions.js — [kategória, nehézség, kérdés, [helyes, rossz, rossz, rossz], magyarázat]
+  const Q = window.NAPI5_Q || [];
 
   const GOOD_TAGS = ["Telitalálat!", "Ez az!", "Zseni!", "Bingó!", "Pontos!", "Kapásból!"];
   const BAD_HEADS = ["Majdnem!", "Ajjaj!", "Ez most nem jött be.", "Holnap visszavágsz!", "Közel jártál!"];
@@ -358,15 +294,22 @@ footer { text-align: center; font-size: 13px; color: var(--muted); }
   const yest = ymd(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1));
   const dayIndex = Math.round((Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - Date.UTC(2026, 10, 30)) / 86400000);
 
-  // Napi kiválasztás: rögzített keverés, naponta 5 egymást követő kérdés
-  const order = shuffle(Q.map((_, i) => i), rng(20261130));
-  const N = order.length;
-  const start = (((dayIndex * 5) % N) + N) % N;
-  const todays = [0,1,2,3,4].map((k) => {
-    const qi = order[(start + k) % N];
-    const [cat, q, opts, note] = Q[qi];
+  // Napi kiválasztás: 2 könnyű, 2 közepes, 1 nehéz kérdés, egyre nehezedő sorrendben.
+  // Minden nehézségi szint saját, rögzített keverésű sorban halad, így sokáig nincs ismétlés.
+  const LEVELS = { 1: "Könnyű", 2: "Közepes", 3: "Nehéz" };
+  const pools = { 1: [], 2: [], 3: [] };
+  Q.forEach((q, i) => { if (pools[q[1]]) pools[q[1]].push(i); });
+  function take(level, n) {
+    const ord = shuffle(pools[level], rng(20261130 + level * 7919));
+    const L = ord.length; if (!L) return [];
+    const s0 = (((dayIndex * n) % L) + L) % L;
+    return Array.from({ length: n }, (_, k) => ord[(s0 + k) % L]);
+  }
+  const todayIds = [...take(1, 2), ...take(2, 2), ...take(3, 1)];
+  const todays = todayIds.map((qi) => {
+    const [cat, level, q, opts, note] = Q[qi];
     const shuffled = shuffle(opts.map((t, i) => ({ t, ok: i === 0 })), rng(hash(today + ":" + qi)));
-    return { cat, q, opts: shuffled, note };
+    return { cat, level, q, opts: shuffled, note };
   });
 
   // ---------- storage ----------
@@ -374,7 +317,7 @@ footer { text-align: center; font-size: 13px; color: var(--muted); }
   function load() { try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && typeof s === "object") return s; } catch (e) {} return {}; }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
   const state = Object.assign({ last: null, streak: 0, best: 0, played: 0, correct: 0, days: {}, muted: false }, load());
-  if (!state.days[today]) state.days[today] = { answers: [], done: false };
+  if (!state.days[today] || state.days[today].v !== 2) state.days[today] = { v: 2, answers: [], done: false };
   const day = state.days[today];
   Object.keys(state.days).forEach((k) => { if (k !== today && k !== yest) delete state.days[k]; });
   const isOk = (i) => todays[i].opts[day.answers[i]].ok;
@@ -486,7 +429,7 @@ footer { text-align: center; font-size: 13px; color: var(--muted); }
     card.className = "card pop";
     card.innerHTML =
       slotsHTML(i) +
-      '<span class="cat">' + item.cat + '</span>' +
+      '<div class="qmeta"><span class="cat">' + item.cat + '</span><span class="lvl lvl' + item.level + '" title="Nehézség"><i></i><i></i><i></i>' + LEVELS[item.level] + '</span></div>' +
       '<h2 class="question" id="qtext">' + esc(item.q) + '</h2>' +
       '<div class="options" role="group" aria-labelledby="qtext">' +
         item.opts.map((o, k) => '<button class="opt" id="opt' + k + '" data-k="' + k + '"><span class="k">' + "ABCD"[k] + '</span><span class="t">' + esc(o.t) + '</span><span class="tag"></span></button>').join("") +
@@ -564,7 +507,7 @@ footer { text-align: center; font-size: 13px; color: var(--muted); }
       '<p class="verdict">' + VERDICTS[score] + '</p>' +
       '<div class="grid-row" aria-label="' + score + ' helyes válasz">' + day.answers.map((_, i) => '<i class="' + (isOk(i) ? "ok" : "no") + '"></i>').join("") + '</div>' +
       '<p class="next">Következő kvíz: <b id="countdown">--:--:--</b></p>' +
-      '<div class="actions"><button class="btn" id="copyBtn">Eredmény másolása</button><button class="btn ghost" id="revBtn">Válaszok áttekintése</button></div>' +
+      '<div class="actions"><button class="btn" id="copyBtn">Eredmény megosztása</button><button class="btn ghost" id="revBtn">Válaszok áttekintése</button></div>' +
       '<p class="toast" id="toast"></p>' +
       '<textarea class="share-box" id="shareBox" readonly hidden rows="3"></textarea>' +
       '<ul class="review" id="review" hidden>' + todays.map((t, i) => {
@@ -578,10 +521,14 @@ footer { text-align: center; font-size: 13px; color: var(--muted); }
     }
 
     $("copyBtn").addEventListener("click", () => {
-      const txt = shareText(score);
-      const done = () => { $("toast").textContent = "Kimásolva, beillesztheted bárhová."; };
+      const url = location.origin + location.pathname;
+      const txt = shareText(score) + "\n" + url;
+      const copied = () => { $("toast").textContent = "Kimásolva, beillesztheted bárhová."; };
       const fallback = () => { const box = $("shareBox"); box.value = txt; box.hidden = false; box.select(); $("toast").textContent = "Jelöld ki és másold ki a szöveget."; };
-      try { navigator.clipboard.writeText(txt).then(done, fallback); } catch (e) { fallback(); }
+      const copy = () => { try { navigator.clipboard.writeText(txt).then(copied, fallback); } catch (e) { fallback(); } };
+      if (navigator.share) {
+        navigator.share({ title: "Napi5", text: shareText(score), url: url }).catch((err) => { if (!err || err.name !== "AbortError") copy(); });
+      } else copy();
     });
     $("revBtn").addEventListener("click", () => {
       const r = $("review"); r.hidden = !r.hidden;
